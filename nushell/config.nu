@@ -28,7 +28,7 @@ if ('/opt/homebrew' | path type) == 'dir' {
 
 $env.PATH = $env.PATH? | append '~/.local/bin'
 $env.PATH = $env.PATH? | append '~/.bun/bin'
-
+$env.PATH = $env.PATH? | append '~/.cargo/bin'
 
 $env.NO_HISTORY = ["fg", "gap"]
 
@@ -79,6 +79,70 @@ def fbr [] {
     }
 
     git checkout $selected
+}
+
+module pdev {
+  def report [state: string, msg: string] {
+    let encoded = ($msg | encode base64)
+    print -n $"\e]7501;state=($state):app=pdev:msg=($encoded)\e\\"
+  }
+
+  export def main [] {
+    mut name = (git branch --show-current | str trim)
+    if $name == "gitbutler/workspace" {
+      $name = (but status --json | from json | get stacks.branches | flatten | get name | str join ", ")
+    }
+
+    rex window rename $"dev: ($name)"
+    report working Building
+
+    ^./build.sh
+    if $env.LAST_EXIT_CODE != 0 {
+      report error "Build failed"
+      return
+    }
+
+    let split = (rex split -c $env.PWD --focus=false --json -- nu | from json)
+    rex send -b ($split.block_ids | first) "pdev serve Desktop pnpm --dir apps/desktop run dev\r"
+    rex send -b $env.REX_BLOCK "pdev serve Editor pnpm --dir lib/editor run dev\r"
+  }
+
+  export def status [state: string, msg: string] {
+    report $state $msg
+  }
+
+  export def --wrapped serve [name: string, ...command] {
+    report working $"($name) running"
+
+    let code = try {
+      run-external ...($command | each { into string })
+      0
+    } catch {
+      $env.LAST_EXIT_CODE
+    }
+
+    match $code {
+      0 => { report done $"($name) stopped" }
+      130 | -2 => { report idle $"($name) interrupted" }
+      _ => { report error $"($name) exited with code ($code)" }
+    }
+  }
+}
+
+use pdev
+
+def --env wt [branch: string, --above (-A): string = "origin/main"] {
+  but worktree new $branch -A $above
+  if $env.LAST_EXIT_CODE != 0 {
+    error make { msg: $"Failed to create worktree for ($branch)" }
+  }
+  let worktree = (but worktree list --json | from json | get active | where refName == $"refs/heads/($branch)" | first)
+  cd $worktree.path
+}
+
+def --env wdev [branch: string, --above (-A): string = "origin/main"] {
+  wt $branch -A $above
+  pdev
 }
 
 source prompt.nu

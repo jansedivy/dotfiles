@@ -47,8 +47,57 @@ def prompt_git [] {
     }
 
     let color = if (prompt_is_git_dirty) { ansi red } else { ansi green }
-    let push = (prompt_need_push)
-    $"\(($color)($branch)(ansi reset)($push)\)"
+
+    mut label = ""
+    if $branch == "gitbutler/workspace" {
+        let branches = (prompt_gitbutler_branches $color)
+        if $branches != "" {
+            $label = $"(ansi yellow)gb(ansi reset) ($branches)"
+        }
+    }
+
+    if $label == "" {
+        $label = $"($color)($branch)(ansi reset)(prompt_need_push)"
+    }
+
+    $"\(($label)\)"
+}
+
+def prompt_gitbutler_push [status: string] {
+    match $status {
+        "nothingToPush" => "",
+        "integrated" => "",
+        "unpushedCommits" => $"(ansi blue)!(ansi reset)",
+        "unpushedCommitsRequiringForce" => $"(ansi blue)!(ansi reset)",
+        "completelyUnpushed" => $"(ansi blue)!(ansi reset)",
+        _ => ""
+    }
+}
+
+def prompt_gitbutler_branches [color: string] {
+    if (which but | is-empty) {
+        return ""
+    }
+
+    let result = (do { but status --json } | complete)
+    if $result.exit_code != 0 {
+        return ""
+    }
+
+    let status = ($result.stdout | from json)
+
+    mut output = ""
+    for stack in $status.stacks {
+        for branch in $stack.branches {
+            if $output != "" {
+                $output = $output + " "
+            }
+
+            $output = $output + $"($color)($branch.name)(ansi reset)(prompt_gitbutler_push $branch.branchStatus)"
+        }
+    }
+
+    $output
 }
 
 def prompt_jobs_count [] {
