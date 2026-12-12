@@ -36,8 +36,8 @@ return {
   },
 
   {
-    -- "jansedivy/jansedivy-theme"
-    dir = '~/Documents/scratch/jansedivy-theme',
+    "jansedivy/jansedivy-theme",
+    -- dir = '~/Documents/scratch/jansedivy-theme',
 
     config = function()
       vim.cmd.colorscheme 'jansedivy'
