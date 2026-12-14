@@ -12,8 +12,8 @@ $env.config.color_config.shape_external = 'red_bold'
 $env.config.color_config.shape_externalarg = 'white'
 
 # export PATH="/Users/jansedivy/.nodenv/shims:${PATH}"
-$env.PATH = $env.PATH? | prepend '~/.nodenv/shims'
-$env.PATH = $env.PATH? | prepend '~/.cargo/bin'
+$env.PATH = $env.PATH? | prepend ($env.HOME | path join '.nodenv/shims')
+$env.PATH = $env.PATH? | prepend ($env.HOME | path join '.cargo/bin')
 
 if ('/opt/homebrew' | path type) == 'dir' {
   $env.HOMEBREW_PREFIX = '/opt/homebrew'
@@ -28,11 +28,11 @@ if ('/opt/homebrew' | path type) == 'dir' {
   $env.INFOPATH = $env.INFOPATH? | prepend '/opt/homebrew/share/info'
 }
 
-$env.PATH = $env.PATH? | append '~/.local/bin'
-$env.PATH = $env.PATH? | append '~/.bun/bin'
-$env.PATH = $env.PATH? | append '~/.cargo/bin'
+$env.PATH = $env.PATH? | append ($env.HOME | path join '.local/bin')
+$env.PATH = $env.PATH? | append ($env.HOME | path join '.bun/bin')
+$env.PATH = $env.PATH? | append ($env.HOME | path join '.cargo/bin')
 
-$env.PNPM_HOME = "~/Library/pnpm"
+$env.PNPM_HOME = ($env.HOME | path join "Library/pnpm")
 $env.PATH = ($env.PATH | split row (char esep) | prepend ($env.PNPM_HOME | path join "bin") )
 
 $env.NO_HISTORY = ["fg", "gap"]
