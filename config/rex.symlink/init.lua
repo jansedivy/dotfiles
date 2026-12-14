@@ -23,6 +23,20 @@ rex.bind("ctrl+a>right", "pane.resize", { amount = 5, direction = "right" })
 rex.bind("ctrl+a>shift+\\", "pane.split", { direction = "right" })
 rex.bind("ctrl+a>-", "pane.split", { direction = "down" })
 rex.bind("ctrl+a>c", "client.tab.new")
+rex.bind("ctrl+a>[", "pane.copy_mode.enter")
+rex.bind("ctrl+a>n", "client.tab.next")
+rex.bind("ctrl+a>p", "client.tab.previous")
+for i = 1, 9 do
+    rex.bind("ctrl+a>" .. i, "client.tab.goto", { index = i })
+end
+rex.bind("ctrl+a>,", "client.tab.rename")
+rex.bind("ctrl+a>x", "pane.close")
+rex.bind("ctrl+a>shift+[", "pane.move", { direction = "left" })
+rex.bind("ctrl+a>shift+]", "pane.move", { direction = "right" })
+
+rex.bind("cmd+enter", "client.window.fullscreen.toggle")
+rex.bind("ctrl+shift+left", "client.tab.move.backward")
+rex.bind("ctrl+shift+right", "client.tab.move.forward")
 
 rex.mode("repeat", { exclusive = true })
 rex.bind("ctrl+a>ctrl+r", "client.mode.enter", { name = "repeat" })
